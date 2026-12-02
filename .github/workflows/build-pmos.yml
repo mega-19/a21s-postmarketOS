@@ -61,6 +61,13 @@ jobs:
           
           EOF
 
+      - name: تحميل firmware td4150 للمس-initramfs
+        run: |
+          mkdir -p /home/runner/.local/var/pmbootstrap/cache_distfiles
+          curl -fL -o /home/runner/.local/var/pmbootstrap/cache_distfiles/td4150_a21s.bin \
+            https://raw.githubusercontent.com/samsungexynos850/firmware-samsung-a21s/master/td4150_a21s.bin
+          ls -l /home/runner/.local/var/pmbootstrap/cache_distfiles/
+
       - name: بناء النظام وتوليدRecovery ZIP
         run: |
           export PATH="$HOME/.local/bin:$PATH"
