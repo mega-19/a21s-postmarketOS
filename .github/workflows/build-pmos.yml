@@ -21,13 +21,11 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
           df -h
 
-      - name: تثبيت المتطلبات وأداة pmbootstrap من المصدر الرسمي
+      - name: تثبيت المتطلبات وأداة pmbootstrap عبر pipx
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3 git openssl
-          git clone https://postmarketos.org /home/runner/pmbootstrap
-          mkdir -p "$HOME/.local/bin"
-          ln -s /home/runner/pmbootstrap/pmbootstrap.py "$HOME/.local/bin/pmbootstrap"
+          sudo apt-get install -y python3 pipx git openssl
+          pipx install pmbootstrap
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: تهيئة إعدادات الجهاز samsung-a21s
