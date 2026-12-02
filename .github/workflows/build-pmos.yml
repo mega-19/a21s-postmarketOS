@@ -37,12 +37,23 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           pmbootstrap --details-to-stdout init <<EOF
           /home/runner/.local/var/pmbootstrap
+          
           edge
           samsung
           a21s
-          user
+          
           ${{ github.event.inputs.ui }}
-          y
+          user
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
           EOF
 
       - name: بناء النظام وتوليدRecovery ZIP
