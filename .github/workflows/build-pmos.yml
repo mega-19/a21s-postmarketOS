@@ -1,0 +1,43 @@
+name: Build postmarketOS for Galaxy A21s
+
+on:
+  workflow_dispatch: # يسمح لك بتشغيل البناء يدويًا بضغطة زر
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h
+
+      - name: Install dependencies and pmbootstrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip git openssl
+          pip3 install --user pmbootstrap
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Initialize pmbootstrap
+        run: |
+          pmbootstrap --details-to-stdout init <<EOF
+          /home/runner/.local/var/pmbootstrap
+          edge
+          samsung
+          a21s
+          user
+          phosh
+          y
+          EOF
+
+      - name: Build postmarketOS image
+        run: |
+          pmbootstrap --details-to-stdout install --password 147147 --android-recovery-zip
+          pmbootstrap export
+
+      - name: Upload built files
+        uses: actions/upload-artifact@v4
+        with:
+          name: postmarketOS-samsung-a21s
+          path: /tmp/postmarketOS-export/*
