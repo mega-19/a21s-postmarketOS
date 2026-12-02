@@ -1,25 +1,36 @@
-name: Build postmarketOS for Galaxy A21s
+name: Build postmarketOS for A21s
 
 on:
-  workflow_dispatch: # يسمح لك بتشغيل البناء يدويًا بضغطة زر
+  workflow_dispatch:
+    inputs:
+      ui:
+        description: 'اختر واجهة النظام (phosh, xfce4, plasma-mobile, console)'
+        required: true
+        default: 'phosh'
+      password:
+        description: 'كلمة مرور قفل الشاشة والمستخدم (أرقام فقط أسهل للموبايل)'
+        required: true
+        default: '147147'
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
-      - name: Free up disk space
+      - name: تنظيف مساحة القرص الصلب
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
           df -h
 
-      - name: Install dependencies and pmbootstrap
+      - name: تثبيت المتطلبات وأداة pmbootstrap من المصدر الرسمي
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3 python3-pip git openssl
-          pip3 install --user pmbootstrap
+          sudo apt-get install -y python3 git openssl
+          git clone https://postmarketos.org /home/runner/pmbootstrap
+          mkdir -p "$HOME/.local/bin"
+          ln -s /home/runner/pmbootstrap/pmbootstrap.py "$HOME/.local/bin/pmbootstrap"
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
-      - name: Initialize pmbootstrap
+      - name: تهيئة إعدادات الجهاز samsung-a21s
         run: |
           pmbootstrap --details-to-stdout init <<EOF
           /home/runner/.local/var/pmbootstrap
@@ -27,17 +38,17 @@ jobs:
           samsung
           a21s
           user
-          phosh
+          ${{ github.event.inputs.ui }}
           y
           EOF
 
-      - name: Build postmarketOS image
+      - name: بناء النظام وتوليد ملف التثبيت
         run: |
-          pmbootstrap --details-to-stdout install --password 147147 --android-recovery-zip
+          pmbootstrap --details-to-stdout install --password ${{ github.event.inputs.password }} --android-recovery-zip
           pmbootstrap export
 
-      - name: Upload built files
+      - name: رفع الملفات الجاهزة للتحميل
         uses: actions/upload-artifact@v4
         with:
-          name: postmarketOS-samsung-a21s
+          name: postmarketOS-samsung-a21s-${{ github.event.inputs.ui }}
           path: /tmp/postmarketOS-export/*
