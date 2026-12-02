@@ -54,6 +54,11 @@ jobs:
           
           
           
+          
+          
+          
+          
+          
           EOF
 
       - name: بناء النظام وتوليدRecovery ZIP
